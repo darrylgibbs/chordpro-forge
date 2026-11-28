@@ -3,76 +3,88 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ChordPro Forge</title>
+  <title>ChordPro Worksheet</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 <header class="topbar">
-  <div><span class="logo">♬</span><strong>ChordPro Forge</strong><span class="tagline" data-i18n="tagline">Screenshot to GigBoy-ready ChordPro</span></div>
-  <button id="language-toggle" class="lang-switch" type="button" aria-label="Switch language">🇬🇧 English</button>
+  <div class="brand"><span class="logo">♬</span><strong>ChordPro Worksheet</strong><span class="tagline" data-i18n="tagline">Manual chord sheet to GigBoy-ready file</span></div>
+  <button id="language-toggle" class="lang-switch" type="button">🇧🇷 Português</button>
 </header>
+
 <main class="shell">
+  <div class="transparency-banner"><strong data-i18n="transparency_title">Transparency notice:</strong> <span data-i18n="transparency_text">This project was vibe-coded with AI assistance as a companion utility for preparing user-supplied chord sheets for import into GigBoy. It is not affiliated with GigBoy. Review generated files before importing.</span></div>
   <section class="hero">
-    <div>
-      <p class="eyebrow" data-i18n="eyebrow">PRIVATE • LOCAL • SIMPLE</p>
-      <h1 data-i18n="title">Turn song screenshots into ChordPro files.</h1>
-      <p class="intro" data-i18n="intro">Upload one song or a ZIP of song folders. Portuguese is the default output language.</p>
-    </div>
-    <div class="hero-mark">NORD<br><span>SONGBOOK</span></div>
+    <p class="eyebrow" data-i18n="eyebrow">NO OCR • NO TABS • CLEAN INPUT</p>
+    <h1 data-i18n="title">Paste the chord sheet. Fill in the facts. Download the song.</h1>
+    <p class="intro" data-i18n="intro">This app is built around manually copied chord-and-lyric text. It does not guess the composer, key, source, or playback link.</p>
   </section>
 
   <nav class="tabs" aria-label="Mode selection">
-    <button class="tab active" data-tab="single" data-i18n="single_tab">Individual song</button>
-    <button class="tab" data-tab="bulk" data-i18n="bulk_tab">Bulk ZIP</button>
-    <button class="tab" data-tab="help" data-i18n="help_tab">Instructions</button>
+    <button class="tab active" data-tab="single" data-i18n="single_tab">Build one song</button>
+    <button class="tab" data-tab="bulk" data-i18n="bulk_tab">Build a batch</button>
+    <button class="tab" data-tab="help" data-i18n="help_tab">Output rules</button>
   </nav>
 
   <section id="single" class="panel tab-panel active">
-    <div class="panel-head"><div><h2 data-i18n="single_title">Individual song</h2><p data-i18n="single_help">Add screenshots and the song details. Download one .cho file.</p></div><span class="badge">.CHO</span></div>
-    <form action="/api/single" method="post" enctype="multipart/form-data" class="form-grid">
-      <label><span data-i18n="title_label">Song title</span><input name="title" required placeholder="Fruto do Espírito"></label>
-      <label><span data-i18n="artist_label">Artist / band</span><input name="artist" required placeholder="Minha Vida É Uma Viagem"></label>
-      <label><span data-i18n="composer_label">Composer</span><input name="composer" placeholder="Optional"></label>
-      <label><span data-i18n="key_label">Main key</span><input name="key" placeholder="E"></label>
-      <label><span data-i18n="language_label">Song language</span><select name="language"><option value="Portuguese">Português (default)</option><option value="English">English</option></select></label>
-      <label><span data-i18n="genre_label">Genre</span><input name="genre" placeholder="Gospel"></label>
-      <label class="wide"><span data-i18n="tags_label">Tags</span><select name="tags" multiple>{% for tag in tags %}<option value="{{ tag }}">{{ tag|capitalize }}</option>{% endfor %}</select><small data-i18n="tags_help">Use Ctrl/Cmd-click for multiple tags. Add custom tags in metadata.json for bulk.</small></label>
-      <label class="wide"><span data-i18n="screenshots_label">Screenshots</span><input type="file" name="screenshots" accept="image/*" multiple required><small data-i18n="screenshots_help">Upload screenshots in reading order.</small></label>
-      <label class="wide"><span data-i18n="youtube_label">YouTube link</span><input name="youtube_url" type="url" placeholder="https://www.youtube.com/watch?v=..."></label>
-      <label><span>Spotify</span><input name="spotify_url" type="url" placeholder="Optional"></label>
-      <label><span>YouTube Music</span><input name="youtube_music_url" type="url" placeholder="Optional"></label>
-      <label><span>Deezer</span><input name="deezer_url" type="url" placeholder="Optional"></label>
-      <label class="wide"><span data-i18n="source_label">Source page</span><input name="source" type="url" placeholder="Optional"></label>
-      <div class="actions wide"><button class="primary" type="submit" data-i18n="generate">Generate and download .cho</button></div>
+    <div class="panel-head">
+      <div><h2 data-i18n="single_title">One GigBoy song file</h2><p data-i18n="single_help">Paste the copied page text exactly as you received it, including chord spacing.</p></div>
+      <span class="badge">.CHO</span>
+    </div>
+
+    <form action="/api/single" method="post" enctype="multipart/form-data" class="song-form">
+      <section class="form-section">
+        <div class="section-title"><span>01</span><div><h3 data-i18n="facts_title">Song facts</h3><p data-i18n="facts_help">These values become GigBoy metadata.</p></div></div>
+        <div class="form-grid">
+          <label><span data-i18n="title_label">Song title</span><input name="title" required placeholder="Example Song"></label>
+          <label><span data-i18n="artist_label">Artist / band</span><input name="artist" required placeholder="Example Artist"></label>
+          <label><span data-i18n="composer_label">Composer / author</span><input name="composer" placeholder="Composer name"><small data-i18n="composer_help">Recorded for your worksheet; omitted from the imported file until GigBoy supports it.</small></label>
+          <label><span data-i18n="key_label">Main key / tom</span><input name="key" placeholder="E"></label>
+          <label><span data-i18n="language_label">Song language</span><select name="language"><option value="Portuguese">Português</option><option value="English">English</option></select></label>
+          <label><span data-i18n="time_label">Time signature</span><input name="time_signature" placeholder="4/4"></label>
+          <label><span data-i18n="capo_label">Capo</span><input name="capo" placeholder="Optional"></label>
+          <label><span data-i18n="tempo_label">Tempo / BPM</span><input name="tempo" placeholder="Optional"></label>
+          <label class="wide"><span data-i18n="tags_label">Tags</span><select name="tags" multiple>{% for tag in tags %}<option value="{{ tag }}" data-label-en="{{ tag_labels[tag]['en'] }}" data-label-pt="{{ tag_labels[tag]['pt'] }}">{{ tag_labels[tag]['en'] }}</option>{% endfor %}</select><small data-i18n="tags_help">Optional. Use Ctrl/Cmd-click to select more than one.</small></label>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="section-title"><span>02</span><div><h3 data-i18n="gigboy_fields_title">GigBoy fields only</h3><p data-i18n="gigboy_fields_help">Composer, source, and playback are intentionally omitted because the current GigBoy importer does not map them from files.</p></div></div>
+        <div class="callout"><strong data-i18n="omitted_title">Intentionally omitted.</strong> <span data-i18n="omitted_text">This generator does not place unsupported composer, source, or playback metadata into the file.</span></div>
+      </section>
+
+      <section class="form-section sheet-section">
+        <div class="section-title"><span>03</span><div><h3 data-i18n="sheet_title">Paste chord sheet</h3><p data-i18n="sheet_help">Keep the chords on the lines above the lyrics. The converter places them inline.</p></div></div>
+        <label class="wide"><span class="visually-hidden" data-i18n="sheet_label">Chord sheet text</span><textarea name="chord_sheet" required spellcheck="false" placeholder="E              A\nExample lyric line one\n             E\nExample lyric line two"></textarea></label>
+        <div class="callout"><strong data-i18n="no_tabs_title">Lyrics and chords only.</strong> <span data-i18n="no_tabs_text">Tablature, screenshots, OCR, and automatic web scraping are intentionally outside this workflow.</span></div>
+      </section>
+
+      <div class="actions"><button class="primary" type="submit" data-i18n="generate">Convert and download .cho</button></div>
     </form>
   </section>
 
   <section id="bulk" class="panel tab-panel">
-    <div class="panel-head"><div><h2 data-i18n="bulk_title">Bulk ZIP processing</h2><p data-i18n="bulk_help">Upload one ZIP containing one folder per song.</p></div><span class="badge">.ZIP → .CHO</span></div>
+    <div class="panel-head"><div><h2 data-i18n="bulk_title">Batch of pasted songs</h2><p data-i18n="bulk_help">Use one folder per song, with metadata.json and lyrics.txt or chordpro.txt.</p></div><span class="badge">ZIP → .CHO</span></div>
     <form action="/api/bulk" method="post" enctype="multipart/form-data" class="form-grid">
-      <label class="wide"><span data-i18n="archive_label">Song folders ZIP</span><input type="file" name="archive" accept=".zip" required><small data-i18n="archive_help">Each folder needs metadata.json and screenshots or lyrics.txt.</small></label>
-      <label class="wide"><span data-i18n="links_file_label">Optional links.csv</span><input type="file" name="links" accept=".csv,text/csv"><small data-i18n="links_help">Match links by folder name. Download the template below.</small></label>
+      <label class="wide"><span data-i18n="archive_label">Song folders ZIP</span><input type="file" name="archive" accept=".zip" required><small data-i18n="archive_help">Each folder needs title, artist, key, and a pasted lyrics.txt/chordpro.txt file.</small></label>
       <div class="actions wide"><button class="primary" type="submit" data-i18n="process_bulk">Process ZIP and download output</button></div>
     </form>
   </section>
 
   <section id="help" class="panel tab-panel">
-    <div class="panel-head"><div><h2 data-i18n="help_title">How it works</h2><p data-i18n="help_intro">Keep the input predictable and the output reviewable.</p></div></div>
-    <div class="help-grid">
-      <article><b>01</b><h3 data-i18n="step1_title">Prepare one song folder</h3><p data-i18n="step1_text">Give it any name. Add metadata.json and screenshots in order.</p></article>
-      <article><b>02</b><h3 data-i18n="step2_title">Add optional links</h3><p data-i18n="step2_text">Use links.csv with the folder name as the match key.</p></article>
-      <article><b>03</b><h3 data-i18n="step3_title">Download and review</h3><p data-i18n="step3_text">OCR is best effort. Check chords and accents before importing.</p></article>
+    <div class="panel-head"><div><h2 data-i18n="rules_title">Output rules</h2><p data-i18n="rules_intro">The generated file follows the GigBoy import shape we are targeting.</p></div></div>
+    <div class="rule-grid">
+      <article><b>METADATA</b><p data-i18n="rule_metadata">YAML frontmatter contains title, artist, author, language, tags, key, capo, tempo, timeSignature, sourceUrl, and playbackUrl when supplied.</p></article>
+      <article><b>BODY</b><p data-i18n="rule_body">The body contains only ChordPro lyric lines, inline [Chord] markers, and readable section comments.</p></article>
+      <article><b>REMOVED</b><p data-i18n="rule_removed">No OCR artifacts, tab blocks, unsupported metadata directives, or scraped guesses are added.</p></article>
     </div>
     <div class="downloads"><a href="/templates/metadata.json">⬇ metadata-template.json</a><a href="/templates/links.csv">⬇ links-template.csv</a></div>
-    <pre class="code-block">songs.zip
-└── new-folder-1/
-    ├── metadata.json
-    ├── screenshot-01.png
-    └── screenshot-02.png
-links.csv</pre>
+    <pre class="code-block">song-folder/
+├── metadata.json
+└── lyrics.txt</pre>
   </section>
 
-  <footer><span data-i18n="footer">No website bypassing. Use lyrics and screenshots you are authorized to process.</span></footer>
+  <footer data-i18n="footer">Use song text and source material that you are authorized to process.</footer>
 </main>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>

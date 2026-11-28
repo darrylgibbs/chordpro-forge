@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.tar.gz
+*.zip
+.env
+.venv/
+venv/
+instance/
+uploads/
+output/
+.DS_Store
